@@ -1,0 +1,16 @@
+# Rust build output
+/target/
+
+# Local release packaging and diagnostics
+/dist/
+/production-releases/
+/experimental-builds/
+/github-publishing/
+
+# Editor and operating-system noise
+/.vs/
+/.idea/
+*.user
+*.suo
+Thumbs.db
+Desktop.ini

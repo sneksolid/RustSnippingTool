@@ -1,0 +1,79 @@
+#pragma code_page(65001)
+
+#include <winver.h>
+#include <windows.h>
+
+// Native settings dialog. All dimensions are dialog units.
+101 DIALOGEX 0, 0, 346, 480
+STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Snipping Tool settings"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT "Settings", -1, 12, 10, 320, 16
+    GROUPBOX "Screenshot folder", 1100, 12, 30, 322, 57
+    EDITTEXT 1001, 22, 45, 232, 14, ES_AUTOHSCROLL | WS_TABSTOP
+    PUSHBUTTON "Browse...", 1002, 258, 44, 64, 16, WS_TABSTOP
+    PUSHBUTTON "Use default", 1003, 22, 64, 68, 15, WS_TABSTOP
+    GROUPBOX "Global capture hotkeys", 1101, 12, 94, 322, 124
+    LTEXT "Rectangle", -1, 22, 110, 72, 12
+    PUSHBUTTON "", 1010, 100, 108, 222, 18, WS_TABSTOP
+    LTEXT "Freeform", -1, 22, 135, 72, 12
+    PUSHBUTTON "", 1011, 100, 133, 222, 18, WS_TABSTOP
+    LTEXT "Window", -1, 22, 160, 72, 12
+    PUSHBUTTON "", 1012, 100, 158, 222, 18, WS_TABSTOP
+    LTEXT "Fullscreen", -1, 22, 185, 72, 12
+    PUSHBUTTON "", 1013, 100, 183, 222, 18, WS_TABSTOP
+    LTEXT "Select a row, then press the shortcut.", 1004, 22, 204, 218, 10
+    PUSHBUTTON "Defaults", 1014, 250, 201, 72, 16, WS_TABSTOP
+    GROUPBOX "Saving", 1102, 12, 225, 322, 66
+    AUTORADIOBUTTON "Automatically save when the editor closes", 1020, 22, 240, 298, 14, WS_TABSTOP | WS_GROUP
+    AUTORADIOBUTTON "Ask where to save when the editor closes", 1021, 22, 256, 298, 14, WS_TABSTOP
+    AUTORADIOBUTTON "Never automatically save", 1022, 22, 272, 298, 14, WS_TABSTOP
+    GROUPBOX "Clipboard", 1103, 12, 298, 322, 32
+    AUTOCHECKBOX "Copy each new capture automatically (Ctrl+C copies edits)", 1023, 22, 310, 300, 14, WS_TABSTOP
+    GROUPBOX "Appearance & editor", 1104, 12, 337, 322, 34
+    LTEXT "Native dark editor · fit, zoom, crop and drawing tools", -1, 22, 351, 302, 12
+    GROUPBOX "Startup & background", 1105, 12, 378, 322, 31
+    AUTOCHECKBOX "Start with Windows · runs invisibly until a capture", 1005, 22, 390, 300, 14, WS_TABSTOP
+    GROUPBOX "About", 1106, 12, 416, 322, 28
+    LTEXT "", 1031, 22, 427, 302, 12
+    DEFPUSHBUTTON "Save", IDOK, 220, 450, 52, 18, WS_TABSTOP
+    PUSHBUTTON "Cancel", IDCANCEL, 278, 450, 56, 18, WS_TABSTOP
+END
+
+// Application manifest (Per-Monitor-V2 DPI awareness + Windows 10 compatibility)
+1 24 "app.manifest"
+
+// Primary application icon
+1 ICON "app.ico"
+
+1 VERSIONINFO
+ FILEVERSION 0,1,0,0
+ PRODUCTVERSION 0,1,0,0
+ FILEFLAGSMASK 0x3fL
+#ifdef _DEBUG
+ FILEFLAGS 0x1L
+#else
+ FILEFLAGS 0x0L
+#endif
+ FILEOS 0x00040004L
+ FILETYPE 0x00000001L
+ FILESUBTYPE 0x00000000L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "FileDescription", "Native Rust Snipping Tool"
+            VALUE "FileVersion", "0.1.0.0"
+            VALUE "InternalName", "snipping-tool"
+            VALUE "OriginalFilename", "snipping-tool.exe"
+            VALUE "ProductName", "Snipping Tool"
+            VALUE "ProductVersion", "0.1.0.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END
