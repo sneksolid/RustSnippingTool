@@ -5,7 +5,7 @@
 | Measurement | v0.1.0 observation |
 |---|---:|
 | Standalone x64 executable | 718,848 bytes |
-| Corrected portable ZIP | 336,628 bytes |
+| Portable ZIP | 336,628 bytes |
 | Hidden resident working set | approximately 10 MB in one development-host sample |
 
 The working-set figure is a single idle sample on Windows 10 x64 build 19045.7850 with an RTX 5060 and one 2560×1440 display at 120 DPI. It is not a peak-memory benchmark and does not describe high-resolution capture or editing. Memory rises while image and graphics resources are active.

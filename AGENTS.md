@@ -1,18 +1,10 @@
 # AGENTS.md — Native Rust Snipping Tool
 
-
-
 ## Role
-
-
 
 Act as a senior Rust and Windows systems engineer. Build a production-quality native Windows screenshot application closely recreating the Windows 11 Snipping Tool experience.
 
-
-
 ## Fixed project requirements
-
-
 
 - Language: Rust.
 
@@ -32,11 +24,7 @@ Act as a senior Rust and Windows systems engineer. Build a production-quality na
 
 - Prioritize correctness, performance, compatibility, maintainability, and visual fidelity.
 
-
-
 ## Engineering rules
-
-
 
 1. Inspect before modifying.
 
@@ -66,11 +54,7 @@ Act as a senior Rust and Windows systems engineer. Build a production-quality na
 
 14. Do not ask questions when a reasonable, reversible engineering decision can be made.
 
-
-
 ## Token efficiency
-
-
 
 - Be concise.
 
@@ -94,15 +78,9 @@ Act as a senior Rust and Windows systems engineer. Build a production-quality na
 
 - Do not generate the entire application in one operation.
 
-
-
 ## Persistent project context
 
-
-
 Maintain these files:
-
-
 
 - ARCHITECTURE.md: architecture and module responsibilities.
 
@@ -112,23 +90,13 @@ Maintain these files:
 
 - DEVELOPMENT.md: build, test, and development instructions.
 
-
-
 Update them only when meaningful changes occur.
-
-
 
 These files are the source of truth. Read relevant sections before continuing work in future sessions. Never rediscover already documented decisions without a concrete reason.
 
-
-
 ## Development workflow
 
-
-
 Work incrementally:
-
-
 
 1. Environment and repository audit.
 
@@ -150,15 +118,9 @@ Work incrementally:
 
 10. Integration, compatibility, and release testing.
 
-
-
 Adjust the sequence when dependencies between subsystems require it.
 
-
-
 For every milestone:
-
-
 
 - Identify the immediate objective.
 
@@ -172,12 +134,8 @@ For every milestone:
 
 - Report changed files, verification results, and the next milestone.
 
-
-
 Do not proceed to another major milestone without verification.
-
-
 
 ## Current task
 
-Milestone 9 submilestones 9A–9D and the Settings activation fix are implemented in source. Automated checks pass. A separate production candidate was prepared under `production-releases/` from current source, but complete interactive qualification is still open because desktop input was blocked in the final exact-candidate workflow run. See `DEVELOPMENT.md` for tested and unverified items. `dist/`, diagnostic builds, and earlier experimental artifacts remain historical and unchanged. Do not call the project fully production-qualified until the remaining desktop workflow tests are completed.
+Milestone 9 submilestones 9A–9D and the Settings activation fix are implemented and published on the public `main` branch and `v0.1.0` pre-release (commit `9e0a4d0`). Windows CI and local automated checks pass (`69 passed, 5 ignored`). Local packaging/diagnostic directories such as `dist/`, `production-releases/`, `experimental-builds/` and `github-publishing/` are gitignored development artifacts and are not part of a fresh clone; do not assume they exist. Complete interactive qualification of the published binary is still open because desktop input was blocked in the final exact-candidate workflow run. See `DEVELOPMENT.md` and `docs/COMPATIBILITY.md` for tested and unverified items. Do not call the project fully production-qualified until the remaining desktop workflow tests are completed.

@@ -3,7 +3,7 @@
 <p align="center"><img src="docs/images/project-banner.png" alt="NativeSnippingTool — a lightweight native Windows screenshot utility"></p>
 
 <p align="center">
-  <a href="https://github.com/sneksolid/RustSnippingTool/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/sneksolid/RustSnippingTool?include_prereleases&label=release"></a>
+  <a href="https://github.com/sneksolid/RustSnippingTool/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/sneksolid/RustSnippingTool?include_prereleases&label=release"></a>
   <img alt="Windows x64" src="https://img.shields.io/badge/platform-Windows%20x64-0078D4">
   <img alt="Rust" src="https://img.shields.io/badge/language-Rust-orange">
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-green.svg"></a>
@@ -37,7 +37,37 @@ These are real captures of the native Settings window. The capture overlay and e
 
 ## Download
 
-Download the standalone `snipping-tool.exe` or portable ZIP from [GitHub Releases](https://github.com/sneksolid/RustSnippingTool/releases). Extract the ZIP to a writable folder and run the executable. No installer is provided. Windows system graphics and shell components are required; a separate Visual C++ runtime installer is not.
+Get the current pre-release from [v0.1.0](https://github.com/sneksolid/RustSnippingTool/releases/tag/v0.1.0) or browse [GitHub Releases](https://github.com/sneksolid/RustSnippingTool/releases):
+
+- `snipping-tool.exe` — standalone x64 executable.
+- `snipping-tool-0.1.0-windows-x64.zip` — portable package containing `snipping-tool.exe`, `snipping-tool.exe.sha256`, an offline `README.md` quick start and `RELEASE_NOTES.md`. Extract all files into a writable folder and run `snipping-tool.exe`.
+- `SHA256SUMS.txt` — SHA-256 hashes for the portable ZIP and its EXE entry.
+
+No installer is provided. Windows system graphics and shell components are required; a separate Visual C++ runtime installer is not. The executable is unsigned and may trigger a SmartScreen prompt—verify its hash before running.
+
+<details>
+<summary>Verify SHA-256 checksums in PowerShell</summary>
+
+Download `SHA256SUMS.txt` into the same folder as your downloaded release file(s), then run:
+
+```powershell
+$manifest = Get-Content .\SHA256SUMS.txt
+$expectedExe = ($manifest | Where-Object { $_ -match 'snipping-tool\.exe$' }).Split(' ')[0]
+$expectedZip = ($manifest | Where-Object { $_ -match '\.zip$' }).Split(' ')[0]
+
+if (Test-Path .\snipping-tool.exe) {
+    "EXE matches: " + ((Get-FileHash .\snipping-tool.exe -Algorithm SHA256).Hash -eq $expectedExe.ToUpperInvariant())
+}
+if (Test-Path .\snipping-tool-0.1.0-windows-x64.zip) {
+    "ZIP matches: " + ((Get-FileHash .\snipping-tool-0.1.0-windows-x64.zip -Algorithm SHA256).Hash -eq $expectedZip.ToUpperInvariant())
+}
+```
+
+`True` confirms a match. The manifest's EXE entry is written as `snipping-tool-0.1.0-windows-x64/snipping-tool.exe`; that archived EXE is byte-for-byte identical to the standalone `snipping-tool.exe`, so the same hash covers both. Because of that subfolder path and CRLF line endings, plain `sha256sum -c SHA256SUMS.txt` fails in a flat download folder without adjusting the filename and line endings.
+
+</details>
+
+Naming: the repository is `RustSnippingTool`, docs and user-data paths use `NativeSnippingTool`, and the binary and window captions use `snipping-tool.exe` and “Snipping Tool”.
 
 See [Installation](docs/INSTALLATION.md) for first launch, SmartScreen, updates and uninstall steps, and [User Guide](docs/USER_GUIDE.md) for the full workflow.
 
@@ -76,7 +106,7 @@ More contributor details are in [CONTRIBUTING.md](CONTRIBUTING.md). The hosted w
 
 ## Size and runtime
 
-The v0.1.0 executable is **718,848 bytes**; its corrected portable ZIP is **336,628 bytes**. One hidden-idle sample on the development host used about **10 MB working set**; this is a single sample, not peak memory. The release is x64, statically links the MSVC CRT, and has no VCRUNTIME140, MSVCP or UCRT imports. Windows graphics and shell DLLs remain system dependencies. See [Performance](docs/PERFORMANCE.md).
+The v0.1.0 executable is **718,848 bytes**; its portable ZIP is **336,628 bytes**. One hidden-idle sample on the development host used about **10 MB working set**; this is a single sample, not peak memory. The release is x64, statically links the MSVC CRT, and has no VCRUNTIME140, MSVCP or UCRT imports. Windows graphics and shell DLLs remain system dependencies. See [Performance](docs/PERFORMANCE.md).
 
 ## Project status
 

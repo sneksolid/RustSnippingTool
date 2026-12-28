@@ -6,16 +6,31 @@ NativeSnippingTool targets 64-bit Windows 10 version 22H2, build 19045, and comp
 
 ## Download and run
 
-1. Open the project's [GitHub Releases](https://github.com/sneksolid/RustSnippingTool/releases) page.
-2. Download either `snipping-tool.exe` or `snipping-tool-0.1.0-windows-x64.zip`.
-3. For the ZIP, extract the files into a folder you can write to, such as a folder under your user profile. Keep `snipping-tool.exe` beside the checksum/readme files if you want the release notes nearby.
-4. Optionally verify the download with `SHA256SUMS.txt` and Windows `Get-FileHash`:
+1. Open the [v0.1.0 pre-release](https://github.com/sneksolid/RustSnippingTool/releases/tag/v0.1.0) or the project's [GitHub Releases](https://github.com/sneksolid/RustSnippingTool/releases) page.
+2. Download `snipping-tool.exe` (standalone) or `snipping-tool-0.1.0-windows-x64.zip` (portable package), plus `SHA256SUMS.txt` for verification.
+3. For the ZIP, extract the files into a folder you can write to, such as a folder under your user profile. The ZIP extracts four files directly into that folder (no enclosing subfolder is required): `snipping-tool.exe`, `snipping-tool.exe.sha256`, an offline `README.md` quick start and `RELEASE_NOTES.md`.
+4. Verify the SHA-256 hash before running. In PowerShell, with `SHA256SUMS.txt` beside the downloaded file(s):
 
    ```powershell
-   Get-FileHash .\snipping-tool.exe -Algorithm SHA256
+   $manifest = Get-Content .\SHA256SUMS.txt
+   $expectedExe = ($manifest | Where-Object { $_ -match 'snipping-tool\.exe$' }).Split(' ')[0]
+   $expectedZip = ($manifest | Where-Object { $_ -match '\.zip$' }).Split(' ')[0]
+
+   if (Test-Path .\snipping-tool.exe) {
+       "EXE matches: " + ((Get-FileHash .\snipping-tool.exe -Algorithm SHA256).Hash -eq $expectedExe.ToUpperInvariant())
+   }
+   if (Test-Path .\snipping-tool-0.1.0-windows-x64.zip) {
+       "ZIP matches: " + ((Get-FileHash .\snipping-tool-0.1.0-windows-x64.zip -Algorithm SHA256).Hash -eq $expectedZip.ToUpperInvariant())
+   }
    ```
 
+   A result of `True` confirms a match. For reference, the standalone EXE's SHA-256 is `4a4faf82077bdc1b544e50886fc7dc216c368243c7828d4dd9ef24b4c8a542d1` and the portable ZIP's is `b0f74b4a1a6a15e87193fb5e41f943782cf407296689673a7c04b2416fab5d06`.
+
+   **Why not plain `sha256sum -c SHA256SUMS.txt`?** The manifest's EXE line uses the packaging path `snipping-tool-0.1.0-windows-x64/snipping-tool.exe` (which is not how the flat ZIP or standalone download is laid out) and CRLF line endings. The EXE inside the ZIP is byte-for-byte identical to the standalone EXE, so the first hash applies to both once compared by filename as above. Inside an extracted ZIP, `snipping-tool.exe.sha256` instead lists `*snipping-tool.exe` directly; you can compare its hash value with `Get-FileHash .\snipping-tool.exe -Algorithm SHA256`.
+
 5. Run `snipping-tool.exe`. The app starts as a hidden resident process; it does not show an idle main window or tray icon. Press a configured capture shortcut to begin, or launch the executable again to ask the resident to open Settings.
+
+Naming note: the repository is named `RustSnippingTool`, while Settings and logs are stored under `%LOCALAPPDATA%\NativeSnippingTool` and the dialog title bar reads “Snipping Tool settings”. These belong to the same application.
 
 Windows may show SmartScreen because the v0.1.0 executable is unsigned. Check that the file came from the project's release page and that its SHA-256 matches the published manifest. Do not disable Defender or bypass a security warning for a file whose origin you cannot verify. If your organization blocks unsigned apps, follow its policy.
 

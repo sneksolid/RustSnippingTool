@@ -1,14 +1,8 @@
 # Architecture
 
-
-
 Status: Accepted 2026-12-27 with conditions (see `DECISIONS.md`). Windows 10 x64 22H2 (build 19045) compatibility is a hard gate for every feature and dependency.
 
-
-
 ## Target
-
-
 
 - Windows 10 x64 22H2 (build 19045), Rust stable (`x86_64-pc-windows-msvc`), native Win32.
 
@@ -16,15 +10,9 @@ Status: Accepted 2026-12-27 with conditions (see `DECISIONS.md`). Windows 10 x64
 
 - Process is Per-Monitor-V2 DPI aware. Capture/selection geometry uses physical pixels; UI layout uses DIPs.
 
-
-
 ## UI stack (recommended)
 
-
-
 Win32 shell with a custom Direct2D UI:
-
-
 
 - Each top-level surface: D3D11 device -> DXGI composition swap chain (BGRA8, premultiplied) -> Direct2D device context and DirectWrite -> DirectComposition visual on a `WS_EX_NOREDIRECTIONBITMAP` HWND.
 
@@ -32,13 +20,9 @@ Win32 shell with a custom Direct2D UI:
 
 - Windows 11 palette and metrics approximated on Windows 10 using system fonts (`Segoe UI` fallback, not `Segoe UI Variable`) and embedded vector icon geometries.
 
-- `ui` is a minimal, app-specific widget system for this app's screens: layout, hit-testing, focus, mouse capture, keyboard navigation, tooltips. It is not a general-purpose UI framework; add only widgets required by approved screens. No third-party UI toolkit.
-
-
+- `ui` is a minimal, app-specific chrome layer for the editor window: DIP layout, hit-testing and keyboard navigation state. Settings uses native Win32 dialog controls from `assets/app.rc`. Tooltips and UI Automation providers are planned target scope, not implemented in v0.1.0. This is not a general-purpose UI framework; add only widgets required by approved screens. No third-party UI toolkit.
 
 Evaluated alternatives:
-
-
 
 | Option | Assessment |
 
@@ -52,23 +36,15 @@ Evaluated alternatives:
 
 | Win32 + Direct2D/DirectWrite + DirectComposition | Full control over fidelity, native input/DPI behavior, official Rust bindings via `windows`. Cost: we own widgets and UI Automation. **Selected.** |
 
-
-
 Windows 10 visual limits (documented, not worked around with undocumented APIs):
-
-
 
 - `DWMWA_SYSTEMBACKDROP_TYPE` (Mica) requires Windows 11 build 22621; `DWMWA_WINDOW_CORNER_PREFERENCE` requires Windows 11 build 22000. Use custom surfaces/shadow instead.
 
 - `Segoe Fluent Icons` and `Segoe UI Variable` are not guaranteed on Windows 10. Icons are vector assets; typography uses Win10 fonts with tuned metrics.
 
-- Custom UI must add keyboard operation and UI Automation providers as part of the UI milestone, not as an afterthought.
-
-
+- Full keyboard operation and UI Automation providers for the custom UI remain target requirements rather than completed v0.1.0 functionality.
 
 ## Capture strategy (hybrid)
-
-
 
 | Mode | Primary | Fallback |
 
@@ -78,11 +54,7 @@ Windows 10 visual limits (documented, not worked around with undocumented APIs):
 
 | Single window | Windows Graphics Capture (WGC) | `PrintWindow(PW_RENDERFULLCONTENT)` |
 
-
-
 ### Desktop capture and selection overlay
-
-
 
 1. Hide the app's visible windows, let DWM compose (`DwmFlush`), then apply the optional delay.
 
@@ -94,15 +66,9 @@ Windows 10 visual limits (documented, not worked around with undocumented APIs):
 
 5. Mixed-DPI and negative virtual-screen coordinates stay in physical pixels. The overlay renders its frozen frame in physical-pixel space; toolbar metrics scale by the active monitor DPI.
 
-
-
 WGC monitor capture (`IGraphicsCaptureItemInterop::CreateForMonitor`, Windows 10 1903+) is the fallback if the GDI snapshot fails. DXGI Desktop Duplication is not used: it is per-output streaming machinery with stricter configuration requirements and no advantage for one-shot screenshots.
 
-
-
 ### Window capture
-
-
 
 - Hit-testing enumerates top-level windows in z-order and ignores the app's own overlay. Eligible windows are visible, not cloaked (`DWMWA_CLOAKED`), and not tool windows.
 
@@ -116,13 +82,9 @@ WGC monitor capture (`IGraphicsCaptureItemInterop::CreateForMonitor`, Windows 10
 
 - Protected/DRM content may capture black in any API; do not bypass it. Initial pixel pipeline is 8-bit SDR; HDR preservation is out of scope for the first release.
 
-
-
 ## Data and ownership
 
-
-
-- Canonical image: `Bitmap { width, height, stride, pixels }` with top-down 32-bit BGRA8, premultiplied alpha, sRGB. GDI produces opaque pixels; WGC produces BGRA8; freeform masking uses alpha. WIC handles straight-alpha conversion at encode/decode boundaries.
+- Canonical image: `Bitmap { width, height, stride, pixels }` with top-down 32-bit BGRA8, premultiplied alpha, sRGB. GDI produces opaque pixels; WGC produces BGRA8; freeform masking uses alpha. Before passing non-opaque rows to WIC's `32bppBGRA` PNG encoder, `io` converts premultiplied color channels to straight alpha in a scratch buffer; WIC test-only decoders cover round-trip checks.
 
 - UI thread owns HWNDs, widgets, UI state, D3D/D2D/DirectComposition resources. Capture/readback/encoding run on `std::thread` workers and return results through `mpsc` plus a `WM_APP` wake-up. No async runtime.
 
@@ -133,11 +95,7 @@ WGC monitor capture (`IGraphicsCaptureItemInterop::CreateForMonitor`, Windows 10
 - Screenshot uploads use device-limited tiles with overlapping edge pixels. Desktop previews are bounded by the device limits and a 32-megapixel surface budget. Oversized previews are resampled for display while selection and export retain physical source pixels.
 - Device loss rebuilds graphics resources from the retained CPU screenshot and editor state. Individual canonical images are limited to 2 GiB. GDI captures large desktops in bounded tiles.
 
-
-
 ## Editor model
-
-
 
 - `editor` owns a document: base bitmap, ordered vector annotations, crop/rotate state, and an undo/redo command stack.
 
@@ -147,13 +105,9 @@ WGC monitor capture (`IGraphicsCaptureItemInterop::CreateForMonitor`, Windows 10
 
 - The main window routes pointer gestures to the editor. Fit, zoom and right-drag pan affect the view only. Crop commits on mouse-up and can be undone.
 
-
-
 ## Saving and platform integration
 
-
-
-- On capture confirmation, the UI queues the immutable original to a serialized COM worker. Committed edits are debounced and queued as independent snapshots. Pending edits are flushed on a new capture or close.
+- Close-time and immediate exports follow the selected save policy on a serialized worker: **Automatic** queues the immutable original once capture completes and queues a separate final snapshot on editor close only if edits remain; **Ask** opens Save As on editor close (cancellation or dialog failure keeps the editor open); **Never** performs no close-time file write. Manual Save and Save As submit independent immutable snapshots while the editor is open.
 
 - WIC encodes PNG in memory. The worker creates files exclusively, adding a suffix on collisions. Originals and edited versions have separate names. An unavailable destination returns a visible error; it never redirects screenshots to another folder.
 
@@ -161,15 +115,9 @@ WGC monitor capture (`IGraphicsCaptureItemInterop::CreateForMonitor`, Windows 10
 
 - Native shell dialogs select the destination and Save As path. The destination is stored under LocalAppData/NativeSnippingTool. Global shortcuts use RegisterHotKey and report registration conflicts. The resident process starts with its native owner window hidden, holds a named single-instance mutex, and receives second-launch Settings requests through a private window message. The owner window is shown only for a screenshot editor; the save worker is created only when the first export or clipboard job is submitted.
 
-
-
 ## Project structure
 
-
-
 Single package `snipping-tool`, library root for testable modules plus thin binary entry:
-
-
 
 ```text
 
@@ -192,7 +140,7 @@ src/
 
   gfx/                   # D3D11/DXGI/D2D/DirectWrite/DirectComposition, WIC bridge, theme, icons
 
-  ui/                    # widgets, layout, input/focus, tooltips, UIA hooks
+  ui/                    # editor chrome/file-bar layout, hit-testing, keyboard nav state
 
   capture/               # coordinator, GDI desktop snapshot, WGC window/monitor, PrintWindow, cursor
 
@@ -202,21 +150,18 @@ src/
 
   image.rs               # Bitmap and pixel operations
 
-  io/                    # WIC encode/decode and save flow
+  io/                    # WIC PNG encoding and background save/clipboard worker
 
   settings.rs            # versioned user settings, hotkeys and screenshot workflow policies
   settings_ui.rs         # native settings dialog, hotkey recording and sign-in launch option
 
 ```
 
-
-
 Core flow: `global hotkey -> hidden owner window -> freeze desktop/target -> selection overlay -> Bitmap -> editor -> copy/save -> hide owner window`.
 
 The named mutex enforces one resident process. A duplicate launch posts a Settings request to the hidden owner window. No tray icon or idle taskbar window is created. The editor reuses the owner HWND and is visible as a normal taskbar window only while open. Hotkeys use `RegisterHotKey`; settings persist four actions, startup registration, save policy, clipboard preference and destination. Save and clipboard work is queued on a worker created on demand and shut down after it becomes idle while the app is hidden.
 
 Automatic save queues an immutable original immediately after capture and saves an edited final separately when the editor closes. Ask opens Save As on close; Never performs no close-time file save. Clipboard copying is independent and can run automatically after capture or manually from the editor.
-
 
 ## Display layout and capability checks
 
